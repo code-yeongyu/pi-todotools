@@ -1,6 +1,14 @@
-import type { ExtensionAPI, ExtensionContext, Theme, ToolDefinition } from "@earendil-works/pi-coding-agent";
+import type {
+	ExtensionAPI,
+	ExtensionContext,
+	ExtensionToolContext,
+	Theme,
+	ToolDefinition,
+} from "@earendil-works/pi-coding-agent";
+import type { Component } from "@earendil-works/pi-tui";
 import stripAnsi from "strip-ansi";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, type Mock, vi } from "vitest";
+
 import { TODO_STATE_ENTRY_TYPE, type TodoPhase, type TodoToolDetails } from "../src/state.js";
 import { phaseRomanNumeral, registerTodoTool, TODO_PARAMS_SCHEMA } from "../src/tools/todo.js";
 
@@ -21,8 +29,8 @@ const markerTheme = {
 
 type Captured = {
 	tool: ToolDefinition;
-	appendEntry: ReturnType<typeof vi.fn>;
-	syncWidget: ReturnType<typeof vi.fn>;
+	appendEntry: Mock<ExtensionAPI["appendEntry"]>;
+	syncWidget: Mock<(ctx: ExtensionContext) => void>;
 	setCalls: TodoPhase[][];
 	getPhases: () => TodoPhase[];
 	setPhases: (phases: TodoPhase[]) => void;
@@ -31,8 +39,8 @@ type Captured = {
 function captureTodoTool(initialPhases: TodoPhase[] = []): Captured {
 	let capturedTool: ToolDefinition | undefined;
 	let currentPhases = initialPhases;
-	const appendEntry = vi.fn();
-	const syncWidget = vi.fn();
+	const appendEntry = vi.fn<ExtensionAPI["appendEntry"]>();
+	const syncWidget = vi.fn<(ctx: ExtensionContext) => void>();
 	const setCalls: TodoPhase[][] = [];
 	const pi = {
 		registerTool(tool: ToolDefinition) {
@@ -63,8 +71,15 @@ function captureTodoTool(initialPhases: TodoPhase[] = []): Captured {
 	};
 }
 
-function memoryCtx(): ExtensionContext {
-	return { sessionManager: { getSessionFile: () => undefined } } as Partial<ExtensionContext> as ExtensionContext;
+function toolContext(sessionFile?: string): ExtensionToolContext {
+	const ctx = { sessionManager: { getSessionFile: () => sessionFile } } as ExtensionContext;
+	return {
+		...ctx,
+		tools: [],
+		executeTool() {
+			throw new Error("Unexpected nested tool call");
+		},
+	};
 }
 
 function renderContext(args: unknown, overrides: { expanded?: boolean; isError?: boolean } = {}) {
@@ -81,10 +96,14 @@ function renderContext(args: unknown, overrides: { expanded?: boolean; isError?:
 		expanded: overrides.expanded ?? false,
 		showImages: false,
 		isError: overrides.isError ?? false,
+		durationMs: undefined,
+		outputPad: 0,
+		keyText: () => "",
+		keyHint: (_key: string, description: string) => description,
 	};
 }
 
-function renderToText(component: { render: (width: number) => string[] }, width = 160): string {
+function renderToText(component: Component, width = 160): string {
 	return stripAnsi(component.render(width).join("\n"))
 		.split("\n")
 		.map((line) => line.trimEnd())
@@ -119,7 +138,7 @@ describe("todo tool execution", () => {
 	it("persists phased v2 state under the historical sanepi key", async () => {
 		// given
 		const { tool, appendEntry, syncWidget, setCalls, getPhases } = captureTodoTool();
-		const ctx = memoryCtx();
+		const ctx = toolContext();
 
 		// when
 		const result = await tool.execute(
@@ -163,9 +182,7 @@ describe("todo tool execution", () => {
 	it("reports session storage when a session file exists", async () => {
 		// given
 		const { tool } = captureTodoTool();
-		const ctx = {
-			sessionManager: { getSessionFile: () => "/tmp/session.jsonl" },
-		} as Partial<ExtensionContext> as ExtensionContext;
+		const ctx = toolContext("/tmp/session.jsonl");
 
 		// when
 		const result = await tool.execute("call-2", { op: "init", items: ["Persisted"] }, undefined, undefined, ctx);
@@ -177,7 +194,7 @@ describe("todo tool execution", () => {
 	it("records completion transitions for newly finished tasks", async () => {
 		// given an initialized list
 		const { tool, getPhases } = captureTodoTool();
-		const ctx = memoryCtx();
+		const ctx = toolContext();
 		await tool.execute("call-3", { op: "init", items: ["First", "Second"] }, undefined, undefined, ctx);
 
 		// when
@@ -200,7 +217,7 @@ describe("todo tool execution", () => {
 	it("rejects invalid operations atomically without writing state", async () => {
 		// given a persisted list
 		const { tool, appendEntry, setCalls, getPhases } = captureTodoTool();
-		const ctx = memoryCtx();
+		const ctx = toolContext();
 		await tool.execute("call-5", { op: "init", items: ["Stable task"] }, undefined, undefined, ctx);
 		appendEntry.mockClear();
 		setCalls.length = 0;
@@ -231,7 +248,7 @@ describe("todo tool execution", () => {
 		const { tool, appendEntry, setCalls } = captureTodoTool(invalid);
 
 		// when
-		const result = await tool.execute("call-7", { op: "view" }, undefined, undefined, memoryCtx());
+		const result = await tool.execute("call-7", { op: "view" }, undefined, undefined, toolContext());
 
 		// then nothing is normalized or written
 		expect((result.details as TodoToolDetails).phases).toEqual(invalid);

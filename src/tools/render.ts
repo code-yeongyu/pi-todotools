@@ -5,6 +5,7 @@
 
 import type { AgentToolResult, Theme, ToolRenderResultOptions } from "@earendil-works/pi-coding-agent";
 import { Text } from "@earendil-works/pi-tui";
+
 import { nextActionableTask } from "../operations.js";
 import { getTodoMarker, sanitizeTodoText } from "../rendering.js";
 import {

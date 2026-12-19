@@ -8,6 +8,7 @@
 // Copyright (c) 2025-2026 Can Bölük
 
 import { isAbsolute, resolve } from "node:path";
+
 import { normalizeInProgressTask } from "./operations.js";
 import { DEFAULT_INIT_PHASE, type TodoPhase, type TodoStatus } from "./state.js";
 

@@ -4,13 +4,14 @@
 // https://github.com/can1357/oh-my-pi
 
 import stripAnsi from "strip-ansi";
+
 import { nextActionableTask } from "./operations.js";
 import type { TodoItem, TodoPhase } from "./state.js";
 
 export function sanitizeTodoText(text: string): string {
 	return stripAnsi(text)
 		.replace(/[\r\n]+/g, " ")
-		.replace(/[\u0000-\u001F\u007F-\u009F]/g, " ")
+		.replace(/\p{Cc}/gu, " ")
 		.replace(/\s+/g, " ")
 		.trim();
 }

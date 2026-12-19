@@ -5,6 +5,7 @@
 
 import type { AgentToolResult, ExtensionAPI, ExtensionContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
+
 import { applyParams, getCompletionTransitions } from "../operations.js";
 import { TODO_TOOL_DESCRIPTION } from "../prompt.js";
 import { formatSummary } from "../rendering.js";

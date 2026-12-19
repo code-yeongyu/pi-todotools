@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import {
 	clonePhases,
 	DEFAULT_INIT_PHASE,
@@ -99,15 +100,13 @@ describe("todo state", () => {
 		const input: unknown = { content: "wire", status: "in_progress" };
 
 		// when the guard narrows it
-		if (isTodoItem(input)) {
-			// then the narrowed status must be assignable to TodoStatus without casts
-			const status: TodoStatus = input.status;
-			const item: TodoItem = input;
-			expect(item.content).toBe("wire");
-			expect(status).toBe("in_progress");
-		} else {
-			throw new Error("expected canonical item to be narrowed");
-		}
+		if (!isTodoItem(input)) throw new Error("expected canonical item to be narrowed");
+
+		// then the narrowed status must be assignable to TodoStatus without casts
+		const status: TodoStatus = input.status;
+		const item: TodoItem = input;
+		expect(item.content).toBe("wire");
+		expect(status).toBe("in_progress");
 	});
 
 	it("array and phase guards reject legacy non-canonical statuses", () => {
