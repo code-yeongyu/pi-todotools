@@ -5,7 +5,7 @@
 ### Changed
 
 - Docs: install from GitHub instead of npm.
-- CI and the development docs use Bun 1.4.4 (was 1.4.2).
+- CI and development use Bun 1.5.0 for linting and formatting and TypeScript 7.1.2 for type checking.
 
 ## [0.2.1] - 2026-09-24
 

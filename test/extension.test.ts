@@ -1,8 +1,9 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { describe, expect, it, vi } from "vitest";
+
 import todotoolsExtension, { TASK_MANAGEMENT_SECTION, TODO_STATE_ENTRY_TYPE } from "../src/index.js";
 
-type EventHandler = (event: unknown, ctx: ExtensionContext) => unknown | Promise<unknown>;
+type EventHandler = (event: unknown, ctx: ExtensionContext) => unknown;
 
 function createMockPi() {
 	const handlers = new Map<string, EventHandler[]>();
@@ -11,7 +12,7 @@ function createMockPi() {
 		registerTool(tool: { name: string }) {
 			registeredTools.push(tool.name);
 		},
-		appendEntry: vi.fn(),
+		appendEntry: vi.fn<ExtensionAPI["appendEntry"]>(),
 		on(event: string, handler: EventHandler) {
 			const eventHandlers = handlers.get(event) ?? [];
 			eventHandlers.push(handler);
@@ -23,7 +24,10 @@ function createMockPi() {
 				);
 			};
 		},
-		events: { emit: vi.fn(), on: vi.fn(() => () => {}) },
+		events: {
+			emit: vi.fn<ExtensionAPI["events"]["emit"]>(),
+			on: vi.fn<ExtensionAPI["events"]["on"]>(() => () => {}),
+		},
 	} as Partial<ExtensionAPI> as ExtensionAPI;
 	return { pi, handlers, registeredTools };
 }
@@ -63,7 +67,7 @@ describe("todotools extension", () => {
 		// given a branch holding a legacy flat todowrite-era snapshot
 		const { pi, handlers } = createMockPi();
 		todotoolsExtension(pi);
-		const setWidget = vi.fn();
+		const setWidget = vi.fn<ExtensionContext["ui"]["setWidget"]>();
 		const ctx = {
 			sessionManager: {
 				getBranch: () => [

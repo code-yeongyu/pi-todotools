@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import {
 	formatSummary,
 	getTodoMarker,
@@ -31,6 +32,7 @@ describe("todo rendering", () => {
 	it("sanitizes ANSI, newlines, and control characters", () => {
 		expect(sanitizeTodoText("Unsafe\u001b[31m text\nnext\tline")).toBe("Unsafe text next line");
 		expect(sanitizeTodoText("  spaced\u0000\u0007 out  ")).toBe("spaced out");
+		expect(sanitizeTodoText("a\u001fb\u007fc\u0085d\u009fe\u200df")).toBe("a b c d e\u200df");
 	});
 
 	it("builds the sidebar from the active phase only", () => {

@@ -1,4 +1,5 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+
 import { TASK_MANAGEMENT_SECTION } from "./prompt.js";
 import { getTodoWidgetLines } from "./rendering.js";
 import { clonePhases, getLatestPhasesFromBranchEntries, type TodoPhase } from "./state.js";
