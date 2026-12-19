@@ -70,9 +70,11 @@ After installation, restart pi or run `/reload` inside an interactive session.
 
 ## Development
 
-Dev toolchain is Bun 1.5.0 (Node >= 22.19.0). Extension hosts still install with npm, so `package-lock.json` is kept in sync with `bun.lock`.
+Development uses Bun 1.5.0. The extension runs on Node >= 22.19.0 without Bun. Keep direct dependencies and peer ranges in sync in `bun.lock` and `package-lock.json`; the two installers can resolve different transitive versions.
 
-`bun run check` runs TypeScript 7.1.2 (`tsc --noEmit`), Bun's type-aware linter and formatter, and a negative lint fixture. Bun reads `.oxlintrc.json` and `.oxfmtrc.json` directly. Use `bun run lint:fix` for automatic fixes and formatting.
+`bun run check` runs TypeScript 7.1.2 (`tsc --noEmit`), Bun's type-aware linter and formatter, and the regression fixtures in `test/lint-rules.ts`. Use `bun run lint:fix` for automatic fixes and formatting. Bun reads `.oxlintrc.json` and `.oxfmtrc.json` directly; no separate linter or formatter is required.
+
+The former Biome `recommended` preset and Bun's `correctness` category differ. The config supplements `correctness` with native rules and syntax selectors. The four explicit errors map to `typescript/no-non-null-assertion`, `typescript/consistent-type-imports`, `prefer-const` and `typescript/no-explicit-any`. Bare Node imports, literal bracket keys, control characters in regexes and empty interfaces remain allowed. The fixtures check diagnostics by rule and source line under both `src` and `test`.
 
 ```bash
 bun install
@@ -95,7 +97,7 @@ npm test
 - `main` is protected by `.github/branch-ruleset.json`.
 - CI runs Bun 1.5.0 on Ubuntu and macOS with Node 22 and 24, plus an `npm-consumer` job (`npm ci` + `npm test`).
 - Releases are GitHub Releases tagged as `v<semver>`.
-- Publishing runs from the `publish` workflow after a GitHub Release is published.
+- Before publishing, bump the package version and match it to the release tag. The `publish` workflow runs on a published GitHub Release or manual dispatch. It can succeed without publishing when npm publishing is not configured; the package smoke step only checks the tarball.
 
 ## Origin
 

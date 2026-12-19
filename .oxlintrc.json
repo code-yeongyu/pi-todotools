@@ -1,32 +1,165 @@
 {
-	"plugins": ["typescript", "unicorn", "oxc", "vitest"],
+	"plugins": ["typescript", "unicorn", "oxc", "vitest", "import", "promise"],
 	"categories": {
 		"correctness": "error"
 	},
 	"rules": {
 		"array-callback-return": "error",
-		"eqeqeq": ["error", "always", { "null": "ignore" }],
+		"default-case-last": "error",
+		"dot-notation": "off",
+		"eqeqeq": [
+			"error",
+			"always",
+			{
+				"null": "ignore"
+			}
+		],
+		"import/namespace": "error",
 		"no-case-declarations": "error",
 		"no-constructor-return": "error",
+		"no-control-regex": "off",
 		"no-duplicate-imports": "error",
 		"no-empty": "error",
+		"no-extra-label": "error",
 		"no-fallthrough": "error",
 		"no-inner-declarations": "error",
+		"no-label-var": "error",
+		"no-labels": [
+			"error",
+			{
+				"allowLoop": true
+			}
+		],
+		"no-lone-blocks": "error",
 		"no-new-wrappers": "error",
 		"no-octal": "error",
+		"no-octal-escape": "error",
+		"no-proto": "error",
 		"no-prototype-builtins": "error",
 		"no-redeclare": "error",
+		"no-regex-spaces": "error",
+		"no-restricted-syntax": [
+			"error",
+			{
+				"selector": "TSEnumDeclaration",
+				"message": "Use a literal union instead of an enum."
+			},
+			{
+				"selector": ":not(ForInStatement, ForOfStatement) > VariableDeclaration[kind=let] > VariableDeclarator[init=null][id.type=Identifier]:not([id.typeAnnotation])",
+				"message": "Give an uninitialized variable an explicit type."
+			},
+			{
+				"selector": ":not(ExpressionStatement, ArrowFunctionExpression, ForStatement) > AssignmentExpression",
+				"message": "Move the assignment out of the expression."
+			},
+			{
+				"selector": ":is(MethodDefinition[static=true], PropertyDefinition[static=true], StaticBlock) :is(ThisExpression, Super)",
+				"message": "Use the class name in static contexts."
+			},
+			{
+				"selector": "[returnType.typeAnnotation.type=TSVoidKeyword] > BlockStatement > ReturnStatement[argument]",
+				"message": "Do not return a value from a void function."
+			},
+			{
+				"selector": "CallExpression[callee.object.name=React][callee.property.name=createElement][arguments.0.value=/^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/][arguments.length>2]",
+				"message": "Void elements cannot have children."
+			},
+			{
+				"selector": "BinaryExpression[operator=/^[!=]==?$/][left.callee.property.name=toUpperCase][right.value=/[a-z]/], BinaryExpression[operator=/^[!=]==?$/][left.callee.property.name=toLowerCase][right.value=/[A-Z]/], BinaryExpression[operator=/^[!=]==?$/][right.callee.property.name=toUpperCase][left.value=/[a-z]/], BinaryExpression[operator=/^[!=]==?$/][right.callee.property.name=toLowerCase][left.value=/[A-Z]/]",
+				"message": "Match the case of the transformed string."
+			},
+			{
+				"selector": "Property[key.raw=/^0[xobXOB]|^[0-9].*_/]",
+				"message": "Use a simple decimal property key."
+			},
+			{
+				"selector": "BinaryExpression[operator=\"^\"][left.raw=/^[0-9]+$/][right.raw=/^[0-9]+$/]",
+				"message": "Use ** for exponentiation, not bitwise XOR."
+			},
+			{
+				"selector": "VariableDeclarator > FunctionExpression[id=null][generator=false]:not(:has(ThisExpression))",
+				"message": "Use an arrow function for this anonymous function."
+			},
+			{
+				"selector": ":is(WhileStatement, DoWhileStatement, ForStatement, ForInStatement, ForOfStatement) > BlockStatement > ContinueStatement[label=null]:last-child",
+				"message": "Remove the redundant final continue."
+			},
+			{
+				"selector": "TaggedTemplateExpression[tag.object.name=String][tag.property.name=raw]:not(:has(TemplateElement[value.raw=/\\\\/]))",
+				"message": "Remove String.raw from a template without escapes."
+			},
+			{
+				"selector": "CallExpression[callee.object.name=Math][callee.property.name=max] > CallExpression[callee.object.name=Math][callee.property.name=max], CallExpression[callee.object.name=Math][callee.property.name=min] > CallExpression[callee.object.name=Math][callee.property.name=min]",
+				"message": "Flatten nested calls to the same Math function."
+			},
+			{
+				"selector": "CallExpression[callee.property.name=flatMap] > ArrowFunctionExpression[params.length=1][params.0.type=Identifier]:not([params.0.name=/^_/]):is([body.type=Identifier], [body.body.length=1][body.body.0.type=ReturnStatement][body.body.0.argument.type=Identifier])",
+				"message": "Use flat() instead of a trivial flatMap callback."
+			}
+		],
 		"no-return-assign": "error",
+		"no-script-url": "error",
 		"no-self-compare": "error",
+		"no-sequences": [
+			"error",
+			{
+				"allowInParentheses": false
+			}
+		],
+		"no-template-curly-in-string": "error",
+		"no-undef-init": "error",
+		"no-unneeded-ternary": "error",
+		"no-unused-vars": [
+			"error",
+			{
+				"args": "all",
+				"argsIgnorePattern": "^_"
+			}
+		],
 		"no-useless-constructor": "error",
 		"no-var": "error",
-		"prefer-const": "error",
+		"oxc/approx-constant": "error",
+		"oxc/misrefactored-assign-op": "error",
 		"oxc/no-accumulating-spread": "error",
+		"oxc/no-const-enum": "error",
+		"prefer-arrow-callback": "error",
+		"prefer-const": "error",
+		"prefer-exponentiation-operator": "error",
+		"prefer-numeric-literals": "error",
+		"prefer-regex-literals": "error",
+		"prefer-rest-params": "error",
+		"prefer-template": "error",
+		"promise/no-return-in-finally": "error",
+		"radix": "error",
+		"sort-imports": [
+			"error",
+			{
+				"ignoreDeclarationSort": true,
+				"ignoreCase": true
+			}
+		],
+		"strict": "error",
+		"typescript/adjacent-overload-signatures": "error",
+		"typescript/ban-ts-comment": [
+			"error",
+			{
+				"ts-expect-error": true
+			}
+		],
 		"typescript/consistent-type-exports": "error",
 		"typescript/consistent-type-imports": "error",
+		"typescript/no-array-constructor": "error",
 		"typescript/no-confusing-non-null-assertion": "error",
+		"typescript/no-empty-interface": "off",
+		"typescript/no-empty-object-type": [
+			"error",
+			{
+				"allowInterfaces": "always"
+			}
+		],
 		"typescript/no-explicit-any": "error",
 		"typescript/no-extraneous-class": "error",
+		"typescript/no-floating-promises": "error",
 		"typescript/no-import-type-side-effects": "error",
 		"typescript/no-inferrable-types": "error",
 		"typescript/no-invalid-void-type": "error",
@@ -35,10 +168,31 @@
 		"typescript/no-non-null-assertion": "error",
 		"typescript/no-unnecessary-type-constraint": "error",
 		"typescript/no-unsafe-function-type": "error",
+		"typescript/no-use-before-define": [
+			"error",
+			{
+				"functions": false,
+				"typedefs": false
+			}
+		],
 		"typescript/only-throw-error": "error",
+		"typescript/prefer-function-type": "error",
+		"typescript/prefer-literal-enum-member": "error",
 		"typescript/prefer-optional-chain": "error",
+		"unicorn/new-for-builtins": "error",
 		"unicorn/no-array-for-each": "error",
+		"unicorn/no-document-cookie": "error",
+		"unicorn/no-instanceof-array": "error",
 		"unicorn/no-thenable": "error",
+		"unicorn/no-useless-switch-case": "error",
+		"unicorn/prefer-array-flat-map": "error",
+		"unicorn/prefer-array-index-of": "error",
+		"unicorn/prefer-date-now": "error",
+		"unicorn/prefer-dom-node-text-content": "error",
+		"unicorn/prefer-math-min-max": "error",
+		"unicorn/prefer-modern-math-apis": "error",
+		"unicorn/prefer-node-protocol": "off",
+		"unicorn/prefer-number-properties": "error",
 		"vitest/no-disabled-tests": "error",
 		"vitest/no-focused-tests": "error"
 	}

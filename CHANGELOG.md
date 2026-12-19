@@ -6,6 +6,7 @@
 
 - Docs: install from GitHub instead of npm.
 - CI and development use Bun 1.5.0 for linting and formatting and TypeScript 7.1.2 for type checking.
+- Updated `strip-ansi` to ^8.0.0 and the Pi development packages to 1.10.0. The Node and Pi peer requirements are unchanged.
 
 ## [0.2.1] - 2026-09-24
 
