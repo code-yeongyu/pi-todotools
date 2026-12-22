@@ -1,4 +1,4 @@
-import type { ExtensionAPI, ExtensionContext, Theme, ToolDefinition } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionToolContext, Theme, ToolDefinition } from "@earendil-works/pi-coding-agent";
 import stripAnsi from "strip-ansi";
 import { describe, expect, it, vi } from "vitest";
 import { TODO_STATE_ENTRY_TYPE, type TodoPhase, type TodoToolDetails } from "../src/state.js";
@@ -63,8 +63,10 @@ function captureTodoTool(initialPhases: TodoPhase[] = []): Captured {
 	};
 }
 
-function memoryCtx(): ExtensionContext {
-	return { sessionManager: { getSessionFile: () => undefined } } as Partial<ExtensionContext> as ExtensionContext;
+function memoryCtx(): ExtensionToolContext {
+	return {
+		sessionManager: { getSessionFile: () => undefined },
+	} as Partial<ExtensionToolContext> as ExtensionToolContext;
 }
 
 function renderContext(args: unknown, overrides: { expanded?: boolean; isError?: boolean } = {}) {
@@ -81,6 +83,8 @@ function renderContext(args: unknown, overrides: { expanded?: boolean; isError?:
 		expanded: overrides.expanded ?? false,
 		showImages: false,
 		isError: overrides.isError ?? false,
+		durationMs: undefined,
+		outputPad: 0,
 	};
 }
 
@@ -165,7 +169,7 @@ describe("todo tool execution", () => {
 		const { tool } = captureTodoTool();
 		const ctx = {
 			sessionManager: { getSessionFile: () => "/tmp/session.jsonl" },
-		} as Partial<ExtensionContext> as ExtensionContext;
+		} as Partial<ExtensionToolContext> as ExtensionToolContext;
 
 		// when
 		const result = await tool.execute("call-2", { op: "init", items: ["Persisted"] }, undefined, undefined, ctx);
